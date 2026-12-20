@@ -284,10 +284,11 @@ export function Checkbox({
 export function ErrorSummary({ errors, labels }: { errors: Record<string, string | undefined>; labels?: Record<string, string> }) {
   const ref = useRef<HTMLDivElement>(null);
   const entries = Object.entries(errors).filter(([, v]) => v) as [string, string][];
-  const signature = entries.map(([k, v]) => k + v).join('|');
+  // Take focus once, when it appears on submit (callers key it by attempt). It then updates in
+  // place as fields are fixed, without pulling focus away from the field being typed in.
   useEffect(() => {
-    if (signature) ref.current?.focus();
-  }, [signature]);
+    ref.current?.focus();
+  }, []);
   if (!entries.length) return null;
   return (
     <div ref={ref} tabIndex={-1} role="alert" aria-labelledby="error-summary-title" className="mt-6 border-2 border-warning bg-warning-soft p-4 sm:p-5">

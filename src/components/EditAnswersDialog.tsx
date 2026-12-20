@@ -71,14 +71,12 @@ export const EditAnswersDialog = forwardRef<
   const employeesRef = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState(answers);
   const [attempted, setAttempted] = useState(false);
-  const [submittedErrors, setSubmittedErrors] = useState<Partial<Record<EditableKey, string>>>({});
   const [attempt, setAttempt] = useState(0);
 
   useImperativeHandle(ref, () => ({
     open: () => {
       setDraft(answers);
       setAttempted(false);
-      setSubmittedErrors({});
       dialogRef.current?.showModal();
       requestAnimationFrame(() => employeesRef.current?.select());
     },
@@ -94,7 +92,6 @@ export const EditAnswersDialog = forwardRef<
     e.preventDefault();
     const found = validate(draft);
     setAttempted(true);
-    setSubmittedErrors(found);
     setAttempt((n) => n + 1);
     if (Object.keys(found).length || referral) return;
     close();
@@ -109,7 +106,7 @@ export const EditAnswersDialog = forwardRef<
   });
 
   // The error summary links to each field by id, so key its errors by the prefixed name.
-  const summaryErrors = Object.fromEntries(Object.entries(submittedErrors).map(([k, v]) => [fieldName(k as EditableKey), v]));
+  const summaryErrors = Object.fromEntries(Object.entries(errors).map(([k, v]) => [fieldName(k as EditableKey), v]));
   const summaryLabels = Object.fromEntries(EDITABLE_ANSWERS.map((k) => [fieldName(k), LABELS[k]]));
 
   const fixed = answerSummary(answers)

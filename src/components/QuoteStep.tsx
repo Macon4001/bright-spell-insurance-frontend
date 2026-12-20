@@ -60,7 +60,6 @@ export function useQuestionStep(section: SectionId) {
   const router = useRouter();
   const fromSummary = useSearchParams().get('from') === 'summary';
   const [attempt, setAttempt] = useState(0);
-  const [submittedErrors, setSubmittedErrors] = useState<FieldErrors>({});
 
   const liveErrors = attempt > 0 ? validateSection(section, step.state.answers) : {};
 
@@ -70,7 +69,6 @@ export function useQuestionStep(section: SectionId) {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const errors = validateSection(section, step.state.answers);
-    setSubmittedErrors(errors);
     setAttempt((a) => a + 1);
     // No errors but not complete means a referral (an employee count with no instant price):
     // the step explains that in place, so stay here.
@@ -79,7 +77,8 @@ export function useQuestionStep(section: SectionId) {
 
   const backHref = fromSummary ? STEP_PATHS.summary : PREV[section] ? STEP_PATHS[PREV[section]!] : undefined;
 
-  return { ...step, errors: liveErrors, submittedErrors, attempt, set, submit, fromSummary, backHref };
+  // The summary lists what is still wrong now, so it shrinks as each field is fixed.
+  return { ...step, errors: liveErrors, submittedErrors: liveErrors, attempt, set, submit, fromSummary, backHref };
 }
 
 export function QuestionCard({

@@ -95,7 +95,6 @@ export default function CheckoutPage() {
   // Card details stay in this page only (never saved), and survive a failed attempt.
   const [card, setCard] = useState<CardDetails>({ name: state.answers.contactName, number: '', expiry: '', cvc: '' });
   const [attempt, setAttempt] = useState(0);
-  const [submittedErrors, setSubmittedErrors] = useState<CardErrors>({});
 
   const paymentStatus = state.payment?.status;
   const paid = paymentStatus === 'succeeded';
@@ -120,7 +119,6 @@ export default function CheckoutPage() {
     e.preventDefault();
     if (processing || paid) return;
     const errors = validateCard(card);
-    setSubmittedErrors(errors);
     setAttempt((n) => n + 1);
     if (Object.keys(errors).length) return;
     void ops.pay({ ...card, number: digits(card.number) });
@@ -220,7 +218,7 @@ export default function CheckoutPage() {
         )}
 
         <form noValidate onSubmit={submit} aria-busy={processing || undefined}>
-          <ErrorSummary key={attempt} errors={submittedErrors} labels={LABELS} />
+          <ErrorSummary key={attempt} errors={liveErrors} labels={LABELS} />
           <TextField label="Name on card" autoComplete="cc-name" className="mt-8" {...field('name')} />
           <TextField
             label="Card number"
