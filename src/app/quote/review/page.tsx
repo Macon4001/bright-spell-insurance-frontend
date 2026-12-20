@@ -21,7 +21,13 @@ import {
 } from '@/components/ui';
 import { CHECKOUT, TODAY } from '@/data/fixtures';
 import { formatDate, formatMoney } from '@/lib/format';
-import { STEP_PATHS, checkoutBlockReason, coverDates, premisesLabel, priceChangeExplanation } from '@/journey/selectors';
+import {
+  STEP_PATHS,
+  checkoutBlockReason,
+  coverDates,
+  premisesLabel,
+  priceChangeExplanation,
+} from '@/journey/selectors';
 import { parseMoneyToPence } from '@/journey/schemas';
 import type { AnswersDraft } from '@/journey/types';
 import { useStep } from '@/journey/useStep';
@@ -153,7 +159,15 @@ export default function ReviewPage() {
           </div>
 
           {q.status === 'recalculating' && (
-            <Notice tone="info" className="mt-6" title={<span className="inline-flex items-center gap-3"><Spinner /> Updating your price for {a.employees.trim()} employees…</span>}>
+            <Notice
+              tone="info"
+              className="mt-6"
+              title={
+                <span className="inline-flex items-center gap-3">
+                  <Spinner /> Updating your price for {a.employees.trim()} employees…
+                </span>
+              }
+            >
               <p>Your cover stays the same. This takes a couple of seconds.</p>
             </Notice>
           )}
@@ -170,8 +184,8 @@ export default function ReviewPage() {
           {q.status === 'stale' && (
             <Notice tone="warning" className="mt-6" icon={<WarningIcon />} title="We couldn’t update your price">
               <p>
-                {q.error} You told us you have {a.employees.trim()} employees, and we&rsquo;ve kept that. You can&rsquo;t buy
-                until we&rsquo;ve updated the price.
+                {q.error} You told us you have {a.employees.trim()} employees, and we&rsquo;ve kept that. You
+                can&rsquo;t buy until we&rsquo;ve updated the price.
               </p>
               <div className="mt-4">
                 <Button onClick={() => void ops.retryRecalculation()}>Try again</Button>
@@ -179,9 +193,7 @@ export default function ReviewPage() {
             </Notice>
           )}
 
-          {notice && q.status === 'ready' && (
-            <Notice tone="info" className="mt-6" title={notice} />
-          )}
+          {notice && q.status === 'ready' && <Notice tone="info" className="mt-6" title={notice} />}
 
           {state.reacceptNeeded && q.status === 'ready' && (
             <Notice
@@ -217,7 +229,9 @@ export default function ReviewPage() {
               <ClockIcon /> {blocked}
             </p>
           )}
-          <p className="mt-4 italic text-ink-soft">Spotted a mistake? Change your answers here; you won&rsquo;t lose anything.</p>
+          <p className="mt-4 italic text-ink-soft">
+            Spotted a mistake? Change your answers here; you won&rsquo;t lose anything.
+          </p>
         </Paper>
       </StepColumns>
 

@@ -39,7 +39,10 @@ function luhn(number: string) {
 }
 
 /** 4242424242424242 → "4242 4242 4242 4242". */
-const formatCardNumber = (s: string) => digits(s).slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 ');
+const formatCardNumber = (s: string) =>
+  digits(s)
+    .slice(0, 16)
+    .replace(/(\d{4})(?=\d)/g, '$1 ');
 
 /** 1228 → "12 / 28". A first digit above 1 can only be a single-digit month, so 4 → "04". */
 const formatExpiry = (s: string) => {
@@ -148,7 +151,10 @@ export default function CheckoutPage() {
             { label: 'Public liability and equipment cover', value: '' },
             { label: 'Due today', value: formatMoney(monthly) },
             { label: `Then ${CHECKOUT.instalments - 1} monthly payments of`, value: formatMoney(monthly) },
-            { label: 'Fees', value: CHECKOUT.additionalFeesPence === 0 ? 'None' : formatMoney(CHECKOUT.additionalFeesPence) },
+            {
+              label: 'Fees',
+              value: CHECKOUT.additionalFeesPence === 0 ? 'None' : formatMoney(CHECKOUT.additionalFeesPence),
+            },
           ]}
           outlookLabel="Total for the year"
           outlook={formatMoney(monthly * CHECKOUT.instalments)}
@@ -182,11 +188,17 @@ export default function CheckoutPage() {
         </section>
 
         {paymentStatus === 'failed' && state.payment?.error && (
-          <Notice tone="warning" role="alert" icon={<WarningIcon />} title="Your payment didn’t go through" className="mt-6">
+          <Notice
+            tone="warning"
+            role="alert"
+            icon={<WarningIcon />}
+            title="Your payment didn’t go through"
+            className="mt-6"
+          >
             <p>{state.payment.error}</p>
             <p className="mt-2">
-              Your accepted quote of {formatMoney(monthly)} a month is still here, and so are the card details you entered. Trying
-              again can&rsquo;t charge you twice.
+              Your accepted quote of {formatMoney(monthly)} a month is still here, and so are the card details you
+              entered. Trying again can&rsquo;t charge you twice.
             </p>
           </Notice>
         )}
@@ -254,7 +266,9 @@ export default function CheckoutPage() {
 
           <ActionRow caption={processing ? 'Usually two or three seconds.' : undefined}>
             <Button type="submit" variant="ink" busy={processing} busyLabel="Going to press…" disabled={paid}>
-              {paymentStatus === 'failed' ? `Try again · pay ${formatMoney(monthly)}` : `Pay ${formatMoney(monthly)} and start cover`}
+              {paymentStatus === 'failed'
+                ? `Try again · pay ${formatMoney(monthly)}`
+                : `Pay ${formatMoney(monthly)} and start cover`}
             </Button>
             {!processing && !paid && <ButtonLink href={STEP_PATHS.accept}>Back</ButtonLink>}
           </ActionRow>
