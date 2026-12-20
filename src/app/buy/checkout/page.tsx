@@ -18,6 +18,7 @@ import {
   WarningIcon,
 } from '@/components/ui';
 import { CHECKOUT, TEST_CARDS, TODAY } from '@/data/fixtures';
+import { FILL_CARD_EVENT } from '@/demo/DemoControls';
 import { formatMoney } from '@/lib/format';
 import { STEP_PATHS } from '@/journey/selectors';
 import { useStep } from '@/journey/useStep';
@@ -98,6 +99,12 @@ export default function CheckoutPage() {
 
   const paymentStatus = state.payment?.status;
   const paid = paymentStatus === 'succeeded';
+
+  useEffect(() => {
+    const fill = () => setCard((c) => ({ ...c, number: TEST_CARDS.success.number, expiry: '12 / 28', cvc: '123' }));
+    window.addEventListener(FILL_CARD_EVENT, fill);
+    return () => window.removeEventListener(FILL_CARD_EVENT, fill);
+  }, []);
 
   // Resume after a reload between payment and policy issue.
   useEffect(() => {
