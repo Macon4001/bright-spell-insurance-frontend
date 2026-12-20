@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { CoverSummary } from '@/components/CoverSummary';
+import { PressureChart } from '@/components/PressureChart';
 import { EDITABLE_ANSWERS, EditAnswersDialog, type EditAnswersHandle } from '@/components/EditAnswersDialog';
 import { StepColumns } from '@/components/QuoteStep';
 import {
@@ -233,6 +234,8 @@ export default function ReviewPage() {
             Spotted a mistake? Change your answers here; you won&rsquo;t lose anything.
           </p>
         </Paper>
+        {/* Under the price, at the sidebar's height, so it never competes with it. */}
+        <PressureChart />
       </StepColumns>
 
       <EditAnswersDialog ref={editRef} answers={a} onSave={(next) => void onSave(next)} />

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { PressureChart } from '@/components/PressureChart';
 import { StepColumns } from '@/components/QuoteStep';
 import {
   ActionRow,
@@ -144,22 +145,25 @@ export default function CheckoutPage() {
   return (
     <StepColumns
       aside={
-        <ForecastBox
-          title="Your order"
-          aside={state.answers.businessName}
-          rows={[
-            { label: 'Public liability and equipment cover', value: '' },
-            { label: 'Due today', value: formatMoney(monthly) },
-            { label: `Then ${CHECKOUT.instalments - 1} monthly payments of`, value: formatMoney(monthly) },
-            {
-              label: 'Fees',
-              value: CHECKOUT.additionalFeesPence === 0 ? 'None' : formatMoney(CHECKOUT.additionalFeesPence),
-            },
-          ]}
-          outlookLabel="Total for the year"
-          outlook={formatMoney(monthly * CHECKOUT.instalments)}
-          footnote={`Accepted quote, version ${state.quote.version}.`}
-        />
+        <>
+          <ForecastBox
+            title="Your order"
+            aside={state.answers.businessName}
+            rows={[
+              { label: 'Public liability and equipment cover', value: '' },
+              { label: 'Due today', value: formatMoney(monthly) },
+              { label: `Then ${CHECKOUT.instalments - 1} monthly payments of`, value: formatMoney(monthly) },
+              {
+                label: 'Fees',
+                value: CHECKOUT.additionalFeesPence === 0 ? 'None' : formatMoney(CHECKOUT.additionalFeesPence),
+              },
+            ]}
+            outlookLabel="Total for the year"
+            outlook={formatMoney(monthly * CHECKOUT.instalments)}
+            footnote={`Accepted quote, version ${state.quote.version}.`}
+          />
+          <PressureChart />
+        </>
       }
     >
       <Paper className="px-5 py-7 sm:px-12 sm:py-12">

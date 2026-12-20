@@ -1,6 +1,7 @@
 'use client';
 
 import { CoverSummary } from '@/components/CoverSummary';
+import { PressureChart } from '@/components/PressureChart';
 import { Badge, Button, CheckIcon, DetailRows, Paper } from '@/components/ui';
 import { CHECKOUT, TODAY } from '@/data/fixtures';
 import { formatDate, formatMoney, formatWeekdayDate } from '@/lib/format';
@@ -115,6 +116,9 @@ export default function ConfirmationPage() {
           ]}
         />
       </Paper>
+
+      {/* After the policy and receipt, which are what they came for; left out of the printout. */}
+      <PressureChart size="large" className="no-print mx-auto mt-6 max-w-3xl" />
 
       <div className="no-print mx-auto mt-8 flex max-w-3xl flex-col gap-3 sm:flex-row">
         <Button variant="ink" onClick={() => window.print()} className="sm:flex-1">
