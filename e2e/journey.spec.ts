@@ -250,3 +250,19 @@ test('quote generation failure keeps answers and retries the same quote', async 
   await expect(page).toHaveURL(/\/quote\/review$/, { timeout: 15_000 });
   await expect(page.getByText('£65', { exact: true })).toBeVisible();
 });
+
+test('the pressure chart follows each step on desktop and stays off mobile', async ({ page, isMobile }) => {
+  await page.goto('/?reset=1');
+  await page.getByLabel('What does your business do?').fill('Retail bakery selling bread, cakes and pastries');
+  await page.getByRole('button', { name: 'Start my forecast' }).click();
+  await expect(page).toHaveURL(/\/quote\/business$/);
+
+  const chart = page.getByRole('figure', { name: 'Pressure chart' });
+  if (isMobile) {
+    await expect(chart).toBeHidden();
+    return;
+  }
+  await expect(chart).toBeVisible();
+  await expect(chart.locator('figcaption')).toHaveText('Low moving away');
+  await expect(chart.locator('canvas')).toHaveCount(1);
+});
