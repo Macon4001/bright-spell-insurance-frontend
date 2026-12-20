@@ -45,3 +45,7 @@ playwright-report/
 # playwright
 /test-results/
 /playwright-report/
+
+# Agent instructions that `next dev` writes and keeps restoring; not part of the project
+AGENTS.md
+CLAUDE.md
