@@ -119,7 +119,7 @@ export const EditAnswersDialog = forwardRef<
       aria-labelledby="edit-answers-title"
       className="m-0 ml-auto h-dvh max-h-dvh w-full max-w-xl overflow-y-auto bg-paper p-0 text-ink shadow-paper backdrop:bg-ink/60 sm:max-w-2xl"
     >
-      <form onSubmit={submit} noValidate className="px-5 py-7 sm:px-10 sm:py-10">
+      <form onSubmit={submit} noValidate className="px-5 pt-7 sm:px-10 sm:pt-10">
         <div className="rule-double flex items-baseline justify-between gap-4 border-b border-rule-strong pt-2 pb-2">
           <span className="label-caps">Corrections</span>
           <button type="button" onClick={close} className="label-caps underline underline-offset-4">
@@ -191,7 +191,14 @@ export const EditAnswersDialog = forwardRef<
           />
         </fieldset>
 
-        <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+        <h3 className="label-caps mt-10 text-ink-soft">Fixed for this quote</h3>
+        <p className="mt-1 italic text-ink-soft">
+          Your cover and claims history shape the whole quote. To change these, start a new quote.
+        </p>
+        <DetailRows rows={fixed} />
+
+        {/* Pinned to the bottom of the drawer, so saving never needs a scroll to the end. */}
+        <div className="sticky bottom-0 -mx-5 mt-10 flex flex-col gap-3 border-t border-rule-strong bg-paper px-5 py-4 sm:-mx-10 sm:flex-row sm:px-10">
           <Button
             type="submit"
             disabled={referral}
@@ -203,12 +210,6 @@ export const EditAnswersDialog = forwardRef<
             Cancel
           </Button>
         </div>
-
-        <h3 className="label-caps mt-10 text-ink-soft">Fixed for this quote</h3>
-        <p className="mt-1 italic text-ink-soft">
-          Your cover and claims history shape the whole quote. To change these, start a new quote.
-        </p>
-        <DetailRows rows={fixed} />
       </form>
     </dialog>
   );
