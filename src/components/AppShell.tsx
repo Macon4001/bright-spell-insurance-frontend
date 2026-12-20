@@ -38,7 +38,7 @@ export function SiteHeader({ sky, weather }: { sky?: Sky; weather?: string }) {
   // The colour eases across as the sky behind it changes.
   return (
     <header
-      className={`transition-colors duration-1000 print:!text-ink ${lightText(sky) ? 'text-paper [text-shadow:0_1px_2px_rgb(14_34_53/0.6),0_1px_12px_rgb(14_34_53/0.5)]' : 'text-ink'}`}
+      className={`site-header transition-colors duration-1000 print:!text-ink ${lightText(sky) ? 'text-paper [text-shadow:0_1px_2px_rgb(14_34_53/0.6),0_1px_12px_rgb(14_34_53/0.5)]' : 'text-ink'}`}
     >
       <div className="mx-auto flex max-w-[78rem] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 pt-5 pb-6 sm:px-8 sm:pt-8 sm:pb-10 print:px-0 print:pt-0 print:pb-3">
         <Link
