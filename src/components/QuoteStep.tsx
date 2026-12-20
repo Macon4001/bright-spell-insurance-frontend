@@ -10,27 +10,31 @@ import type { AnswersDraft, SectionId, StepId } from '@/journey/types';
 import { useStep } from '@/journey/useStep';
 import { ActionRow, Button, ButtonLink, ErrorSummary, ForecastBox, Masthead, Paper } from './ui';
 
-/** Running "Your forecast" box. It fills in as answers arrive; the price only appears after rating. */
+/**
+ * Running "Your forecast" box. It fills in as answers arrive, but only with answers that are
+ * valid: a half-typed or rejected value (like 2.5 employees) never appears here.
+ * The price only appears after rating.
+ */
 export function AnswersForecast({ answers }: { answers: AnswersDraft }) {
   const pending = (v: string | undefined) => (v ? { value: v } : { value: 'pending', tone: 'pending' as const });
-  const cover =
-    answers.coverPublicLiability && answers.coverEquipment
-      ? 'Both'
-      : answers.coverPublicLiability
-        ? 'Liability'
-        : answers.coverEquipment
-          ? 'Equipment'
-          : undefined;
+  const invalid = {
+    ...validateSection('activity', answers),
+    ...validateSection('business', answers),
+    ...validateSection('cover', answers),
+    ...validateSection('details', answers),
+  };
+  const valid = (key: keyof FieldErrors) => !invalid[key];
+  const businessName = answers.businessName.trim();
   return (
     <ForecastBox
       title="Your forecast"
-      aside={answers.businessName.trim() || undefined}
+      aside={businessName && valid('businessName') ? businessName : undefined}
       rows={[
-        { label: 'Your business', ...pending(answers.activity.trim() ? 'Noted' : undefined) },
+        { label: 'Your business', ...pending(valid('activity') ? 'Noted' : undefined) },
         { label: 'Public liability', ...pending(answers.coverPublicLiability ? formatMoney(COVER.publicLiabilityLimitPence) : undefined) },
         { label: 'Equipment cover', ...pending(answers.coverEquipment ? formatMoney(COVER.equipmentCoverPence) : undefined) },
-        { label: 'Cover chosen', ...pending(cover) },
-        { label: 'Employees', ...pending(answers.employees.trim() || undefined) },
+        { label: 'Cover chosen', ...pending(valid('cover') ? 'Both' : undefined) },
+        { label: 'Employees', ...pending(valid('employees') ? answers.employees.trim() : undefined) },
       ]}
       outlook={<span className="text-xl italic text-ink-soft">After your answers</span>}
       footnote="We work out your price once you've answered everything."
