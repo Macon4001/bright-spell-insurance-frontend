@@ -691,6 +691,12 @@ main[data-leaving] + footer {
   padding-bottom: calc(var(--tooth) / 2 + 2rem);
 }
 
+/* Printing (and "Save as PDF"): the confirmation page becomes a plain policy document. */
+@page {
+  size: A4;
+  margin: 14mm 16mm 16mm;
+}
+
 @media print {
   .sky,
   .no-print {
@@ -699,5 +705,35 @@ main[data-leaving] + footer {
   html,
   body {
     background: white !important;
+    color: var(--t-ink);
+    /* Keep the brand colours (the sun in the logo, the "Covered" badges): browsers drop
+       backgrounds when printing unless told otherwise. */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  /* Glows and drop shadows are for text and cards over the sky; on paper they print as grey smudges. */
+  *,
+  *::before,
+  *::after {
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+  /* A document, not a stack of cards: no inset or rounded corners, and nothing split across pages. */
+  .print-sheet {
+    max-width: none !important;
+    margin-inline: 0 !important;
+    padding-inline: 0 !important;
+    border-radius: 0 !important;
+    break-inside: avoid;
+  }
+  .print-sheet dl > div {
+    padding-block: 0.35rem;
+  }
+  .print-sheet dd {
+    font-size: 0.95rem;
+  }
+  .receipt-edge {
+    mask: none;
+    padding-bottom: 0.5rem;
   }
 }

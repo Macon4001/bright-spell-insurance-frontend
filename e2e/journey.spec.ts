@@ -72,12 +72,12 @@ test('the story: 2 employees £65, corrected to 4 at £82, accept, pay, covered'
 
   await expect(page).toHaveURL(/\/buy\/confirmation$/, { timeout: 15_000 });
   await expect(page.getByRole('heading', { name: 'Clear skies ahead, Willow Bakery.' })).toBeVisible();
-  await expect(page.getByText('DEMO-WB-001').first()).toBeVisible();
+  await expect(page.getByRole('article', { name: 'Your policy' }).getByText('DEMO-WB-001').first()).toBeVisible();
   await expect(page.getByText('7 December 2026 to 6 December 2027').first()).toBeVisible();
 
   // Leave and resume: a reload keeps the customer on their confirmation.
   await page.reload();
-  await expect(page.getByText('DEMO-WB-001').first()).toBeVisible();
+  await expect(page.getByRole('article', { name: 'Your policy' }).getByText('DEMO-WB-001').first()).toBeVisible();
 });
 
 test('a cancelled edit changes nothing', async ({ page }) => {

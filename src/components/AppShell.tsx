@@ -38,9 +38,9 @@ export function SiteHeader({ sky, weather }: { sky?: Sky; weather?: string }) {
   // The colour eases across as the sky behind it changes.
   return (
     <header
-      className={`transition-colors duration-1000 ${lightText(sky) ? 'text-paper [text-shadow:0_1px_2px_rgb(14_34_53/0.6),0_1px_12px_rgb(14_34_53/0.5)]' : 'text-ink'}`}
+      className={`transition-colors duration-1000 print:!text-ink ${lightText(sky) ? 'text-paper [text-shadow:0_1px_2px_rgb(14_34_53/0.6),0_1px_12px_rgb(14_34_53/0.5)]' : 'text-ink'}`}
     >
-      <div className="mx-auto flex max-w-[78rem] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 pt-5 pb-6 sm:px-8 sm:pt-8 sm:pb-10">
+      <div className="mx-auto flex max-w-[78rem] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 pt-5 pb-6 sm:px-8 sm:pt-8 sm:pb-10 print:px-0 print:pt-0 print:pb-3">
         <Link
           href="/"
           className="rounded-ui"
@@ -49,7 +49,7 @@ export function SiteHeader({ sky, weather }: { sky?: Sky; weather?: string }) {
           <Logo />
         </Link>
         {weather && BRAND.weather && (
-          <p className="label-caps text-[0.9rem] sm:text-base">
+          <p className="label-caps text-[0.9rem] sm:text-base print:hidden">
             <span className="sr-only">Forecast: </span>
             {weather}
           </p>
@@ -98,7 +98,7 @@ function ShellFrame({ name, children }: { name?: string; children: React.ReactNo
   const { sky } = useRouteWeather();
   return (
     <>
-      <main id="main" className="mx-auto w-full max-w-[78rem] px-3 sm:px-8">
+      <main id="main" className="mx-auto w-full max-w-[78rem] px-3 sm:px-8 print:px-0">
         {children}
       </main>
       <footer
