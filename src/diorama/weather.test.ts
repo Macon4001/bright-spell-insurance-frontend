@@ -45,7 +45,7 @@ describe('pressure chart weather', () => {
     const rain = steps.map((w) => w.rain);
     expect(rain).toEqual([...rain].sort((a, b) => b - a));
     expect(caption('/quote/business')).toBe("Your outlook: heavy showers. Your shop isn't covered yet.");
-    expect(caption('/quote/summary')).toBe('Your outlook: bright spells. One step from a price for your shop.');
+    expect(caption('/quote/summary')).toBe('Your outlook: sunny spells. One step from a price for your shop.');
   });
 
   it('brings a dry low back while a correction is repriced, under the same sunny sky', () => {

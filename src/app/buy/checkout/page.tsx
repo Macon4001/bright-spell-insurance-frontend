@@ -167,8 +167,8 @@ export default function CheckoutPage() {
       }
     >
       <Paper className="px-5 py-7 sm:px-12 sm:py-12">
-        <Masthead left="Subscription · monthly" right="Payment" />
-        <PageHeading>Your subscription to clear skies</PageHeading>
+        <Masthead left="Cover · paid monthly" right="Payment" />
+        <PageHeading>Your cover, in clear skies</PageHeading>
         <Standfirst>
           {formatMoney(monthly)} a month, in {CHECKOUT.instalments} monthly payments. This is a demo checkout: no real
           payment is taken.

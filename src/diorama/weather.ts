@@ -1,7 +1,7 @@
 /**
  * The pressure chart's weather for each step it appears on, and what it means for the customer's
  * shop. It follows the page's sky (see theme/route-weather.ts) step by step: a low and heavy
- * showers over the shop at the start, light rain clearing, then a high building through bright
+ * showers over the shop at the start, light rain clearing, then a high building through sunny
  * spells and sunny intervals to clear skies once they've bought. The caption uses the same words
  * as the header's forecast. Plain data, so the panel's text renders on the server and the scene
  * (loaded later, in the browser) only has to draw it.
@@ -32,7 +32,7 @@ export type ChartWeather = {
   front: number;
   /** 0 to 1: how hard it rains on the island. */
   rain: number;
-  /** The header's forecast, for the caption: "Your outlook: bright spells." */
+  /** The header's forecast, for the caption: "Your outlook: sunny spells." */
   outlook: string;
   /** One sentence on what this weather means for the customer's business. */
   meaning: (c: OutlookContext) => string;
@@ -76,16 +76,16 @@ export const CHART_WEATHER: Record<string, ChartWeather> = {
     meaning: ({ place }) => `${place} isn't covered yet.`,
     description: 'The low, now 994 millibars, is leaving the chart. Light rain over your shop, easing off.',
   },
-  // Bright spells: the low has gone and a high builds beside the island.
+  // Sunny spells: the low has gone and a high builds beside the island.
   '/quote/details': {
     ...high('/quote/details', 1010, { x: -3.1, z: -1.3 }, 1.05),
     meaning: ({ place }) => `A few more answers and you'll have a price for ${place}.`,
-    description: 'High pressure, 1010 millibars, building beside the island. Dry, with bright spells over your shop.',
+    description: 'High pressure, 1010 millibars, building beside the island. Dry, with sunny spells over your shop.',
   },
   '/quote/summary': {
     ...high('/quote/summary', 1013, { x: -2.5, z: -1.2 }, 1.15),
     meaning: ({ place }) => `One step from a price for ${place}.`,
-    description: 'High pressure, 1013 millibars, moving towards the island. Dry, with bright spells over your shop.',
+    description: 'High pressure, 1013 millibars, moving towards the island. Dry, with sunny spells over your shop.',
   },
   // Sunny intervals: the high moves in over the island.
   '/quote/review': {
