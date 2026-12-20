@@ -47,7 +47,7 @@ export function Logo() {
       <UmbrellaMark size={40} />
       <span className="font-display text-[1.75rem] leading-none sm:text-[2rem]">
         {BRAND.name}
-        <span className="opacity-60"> | Insurance</span>
+        <span className="opacity-80"> | Insurance</span>
       </span>
     </span>
   );

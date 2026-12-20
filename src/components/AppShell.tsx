@@ -53,7 +53,7 @@ export function SiteHeader({ sky, weather }: { sky?: Sky; weather?: string }) {
   // The colour eases across as the sky behind it changes.
   return (
     <header
-      className={`transition-colors duration-1000 ${lightText(sky) ? 'text-paper [text-shadow:0_1px_12px_rgb(14_34_53/0.4)]' : 'text-ink'}`}
+      className={`transition-colors duration-1000 ${lightText(sky) ? 'text-paper [text-shadow:0_1px_2px_rgb(14_34_53/0.6),0_1px_12px_rgb(14_34_53/0.5)]' : 'text-ink'}`}
     >
       <div className="mx-auto flex max-w-[78rem] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 pt-5 pb-6 sm:px-8 sm:pt-8 sm:pb-10">
         <Link
@@ -117,7 +117,7 @@ function ShellFrame({ name, children }: { name?: string; children: React.ReactNo
         {children}
       </main>
       <footer
-        className={`no-print mx-auto max-w-[78rem] px-4 pt-5 pb-[max(7rem,calc(var(--demo-panel-h,0px)+2rem))] text-center sm:px-8 sm:pt-6 transition-colors duration-1000 ${lightText(sky) ? 'text-paper' : 'text-ink'}`}
+        className={`no-print mx-auto max-w-[78rem] px-4 pt-5 pb-[max(7rem,calc(var(--demo-panel-h,0px)+2rem))] text-center sm:px-8 sm:pt-6 transition-colors duration-1000 ${lightText(sky) ? 'text-paper [text-shadow:0_1px_2px_rgb(14_34_53/0.6),0_1px_12px_rgb(14_34_53/0.5)]' : 'text-ink'}`}
       >
         <p className="label-caps mx-auto max-w-[42rem] text-[0.8rem] leading-relaxed opacity-90">
           {BRAND.name} · Insurance for independent businesses{name ? ` · Prepared for ${name}` : ''}

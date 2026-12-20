@@ -28,13 +28,15 @@ export default function ConfirmationPage() {
   return (
     <div className="mx-auto max-w-4xl">
       <div className="text-center text-paper">
-        <p className="label-caps inline-block border-y border-sun px-6 py-2 !font-semibold">
+        {/* The sun sits right above this headline: a deep-sky band under the kicker and a tight dark
+            halo round the headline keep white text readable against its white glow. */}
+        <p className="label-caps inline-block border-y border-sun bg-ink/55 px-6 py-2 !font-semibold backdrop-blur-sm">
           Stop press · {formatWeekdayDate(TODAY)}
         </p>
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="mt-5 text-[2.6rem] [text-shadow:0_2px_18px_rgb(14_34_53/0.35)] sm:text-7xl"
+          className="mt-5 text-[2.6rem] [text-shadow:0_1px_2px_rgb(14_34_53/0.6),0_2px_24px_rgb(14_34_53/0.5)] sm:text-7xl"
         >
           Clear skies ahead, {a.businessName}.
         </h1>
