@@ -1,5 +1,6 @@
 'use client';
 
+import { DemoControls } from '@/demo/DemoControls';
 import { DemoProvider } from '@/demo/DemoProvider';
 import { JourneyProvider } from '@/journey/JourneyProvider';
 
@@ -9,6 +10,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <DemoProvider>
       <JourneyProvider fallback={null}>
         {children}
+        <DemoControls />
       </JourneyProvider>
     </DemoProvider>
   );
