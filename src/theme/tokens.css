@@ -1,0 +1,105 @@
+/*
+ * Design tokens. Components only ever use these (through the Tailwind names in globals.css),
+ * never raw colour values. Switch theme with NEXT_PUBLIC_THEME (see src/theme/theme.ts).
+ */
+
+/* ---------- Bright Spell: our own brand. A calm broadsheet under a clearing sky. ---------- */
+[data-theme='brightSpell'] {
+  --t-paper: #ffffff;
+  --t-haze: #eaf2fa; /* Morning haze: selected answers, quiet panels */
+  --t-sky-light: #9cc6ea; /* Light blue: ranges, progress tracks */
+  --t-action: #1660a6; /* Forecast blue: actions only */
+  --t-action-hover: #0f4c86;
+  --t-on-action: #ffffff;
+  --t-ink: #0e2235; /* Ink: text */
+  --t-ink-soft: #3b5068; /* Secondary text, 8.3:1 on paper */
+  --t-rule: #c8d5e2; /* Hairlines */
+  --t-rule-strong: #0e2235; /* Double rules and table rules */
+  --t-field-border: #0e2235;
+  --t-sun: #e8b23a; /* Sun: used sparingly */
+  --t-sun-soft: #fff4d6;
+  --t-sun-ink: #6b4a00; /* Text on sun-soft, 7.6:1 */
+  --t-warning: #a4161a; /* Red ink: warnings only */
+  --t-warning-soft: #fbeceb;
+  --t-success: #1d6b3b; /* Green: only for money coming off */
+  --t-success-soft: #e7f3eb;
+  --t-focus: #e8b23a;
+  --t-focus-inner: #0e2235;
+  --t-shadow: 0 24px 60px -24px rgb(14 34 53 / 0.45);
+
+  --t-font-display: var(--nf-newsreader), Georgia, 'Times New Roman', serif;
+  --t-font-body: var(--nf-newsreader), Georgia, 'Times New Roman', serif;
+  --t-font-label: var(--nf-barlow), 'Arial Narrow', Arial, sans-serif;
+  --t-label-tracking: 0.14em;
+  --t-label-transform: uppercase;
+  --t-radius: 0px;
+
+  /* The sky, from storms to clear */
+  --t-sky-storm-top: #2b3543;
+  --t-sky-storm-mid: #4a5566;
+  --t-sky-storm-bottom: #7f8998;
+  --t-sky-rain-top: #4f5b6b;
+  --t-sky-rain-mid: #7d8a9a;
+  --t-sky-rain-bottom: #b4bfcc;
+  --t-sky-bright-top: #78aee2;
+  --t-sky-bright-mid: #a7cbee;
+  --t-sky-bright-bottom: #e7f0f9;
+  --t-sky-sunny-top: #5d9edb;
+  --t-sky-sunny-mid: #9cc6ea;
+  --t-sky-sunny-bottom: #eef5fc;
+  --t-sky-clear-top: #1b5fa9;
+  --t-sky-clear-mid: #3a87d3;
+  --t-sky-clear-bottom: #c4def4;
+  --t-sun-core: #fff6d8;
+  --t-sun-glow: rgb(255 238 186 / 0.55);
+}
+
+/* ---------- Corgi: from the supplied brand kit. ---------- */
+[data-theme='corgi'] {
+  --t-paper: #ffffff;
+  --t-haze: #f6f6f6;
+  --t-sky-light: #e1e1e1;
+  --t-action: #ff5c00;
+  --t-action-hover: #e05100;
+  --t-on-action: #191919; /* Near-black on orange passes AA; white does not */
+  --t-ink: #191919;
+  --t-ink-soft: #4a4a4a;
+  --t-rule: #e1e1e1;
+  --t-rule-strong: #191919;
+  --t-field-border: #4a4a4a;
+  --t-sun: #ff5c00;
+  --t-sun-soft: #fff0e6;
+  --t-sun-ink: #8a3200;
+  --t-warning: #b3261e;
+  --t-warning-soft: #fdeceb;
+  --t-success: #1d6b3b;
+  --t-success-soft: #e7f3eb;
+  --t-focus: #ff5c00;
+  --t-focus-inner: #191919;
+  --t-shadow: 0 12px 32px -16px rgb(25 25 25 / 0.3);
+
+  --t-font-display: var(--nf-geist), system-ui, sans-serif;
+  --t-font-body: var(--nf-geist), system-ui, sans-serif;
+  --t-font-label: var(--nf-geist), system-ui, sans-serif;
+  --t-label-tracking: 0.04em;
+  --t-label-transform: uppercase;
+  --t-radius: 8px;
+
+  --t-sky-storm-top: #f6f6f6;
+  --t-sky-storm-mid: #f6f6f6;
+  --t-sky-storm-bottom: #f6f6f6;
+  --t-sky-rain-top: #f6f6f6;
+  --t-sky-rain-mid: #f6f6f6;
+  --t-sky-rain-bottom: #f6f6f6;
+  --t-sky-bright-top: #f6f6f6;
+  --t-sky-bright-mid: #f6f6f6;
+  --t-sky-bright-bottom: #f6f6f6;
+  --t-sky-sunny-top: #f6f6f6;
+  --t-sky-sunny-mid: #f6f6f6;
+  --t-sky-sunny-bottom: #f6f6f6;
+  --t-sky-clear-top: #f6f6f6;
+  --t-sky-clear-mid: #f6f6f6;
+  --t-sky-clear-bottom: #f6f6f6;
+  --t-sun-core: transparent;
+  --t-sun-glow: transparent;
+}

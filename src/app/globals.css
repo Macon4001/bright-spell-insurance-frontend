@@ -1,26 +1,160 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+@import '../theme/tokens.css';
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Tailwind names for the theme tokens. Components use these, never raw colours. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--t-paper);
+  --color-haze: var(--t-haze);
+  --color-sky-light: var(--t-sky-light);
+  --color-action: var(--t-action);
+  --color-action-hover: var(--t-action-hover);
+  --color-on-action: var(--t-on-action);
+  --color-ink: var(--t-ink);
+  --color-ink-soft: var(--t-ink-soft);
+  --color-rule: var(--t-rule);
+  --color-rule-strong: var(--t-rule-strong);
+  --color-field: var(--t-field-border);
+  --color-sun: var(--t-sun);
+  --color-sun-soft: var(--t-sun-soft);
+  --color-sun-ink: var(--t-sun-ink);
+  --color-warning: var(--t-warning);
+  --color-warning-soft: var(--t-warning-soft);
+  --color-success: var(--t-success);
+  --color-success-soft: var(--t-success-soft);
+  --font-display: var(--t-font-display);
+  --font-body: var(--t-font-body);
+  --font-label: var(--t-font-label);
+  --radius-ui: var(--t-radius);
+  --shadow-paper: var(--t-shadow);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    color: var(--t-ink);
+    background: var(--t-sky-rain-mid);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--t-font-body);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    min-height: 100dvh;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--t-font-display);
+    font-weight: 400;
+    text-wrap: balance;
+    line-height: 1.12;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* A visible, consistent focus ring on every interactive element: sun halo with an ink edge. */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid var(--t-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--t-focus-inner);
+  }
+  /* Headings receive focus after navigation, for screen readers; no ring needed there. */
+  :where(h1, h2)[tabindex='-1']:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  ::selection {
+    background: var(--t-sun-soft);
+    color: var(--t-ink);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Small capitals for labels, kickers and figures */
+  .label-caps {
+    font-family: var(--t-font-label);
+    text-transform: var(--t-label-transform);
+    letter-spacing: var(--t-label-tracking);
+    font-weight: 500;
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+  .figures {
+    font-family: var(--t-font-label);
+    font-variant-numeric: tabular-nums lining-nums;
+    font-weight: 500;
+  }
+  /* A newspaper double rule that opens a section */
+  .rule-double {
+    border-top: 3px double var(--t-rule-strong);
+  }
+}
+
+/* The quote-generation progress line */
+@keyframes press {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+.press-line {
+  animation: press 1.4s ease-in-out infinite;
+}
+
+/* Calm motion only: respect the reader's setting */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .press-line {
+    animation: none;
+    transform: none;
+    width: 100% !important;
+    opacity: 0.4;
+  }
+}
+
+/* ---------------- Page changes ----------------
+ * Each step fades and rises in as it arrives; before a start-over the page and footer fade out,
+ * so the reset happens while nothing is showing. Opacity and transform only: no repaints. */
+.page-enter {
+  animation: page-enter 420ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+main[data-leaving] .page-enter,
+main[data-leaving] + footer {
+  opacity: 0;
+  translate: 0 -6px;
+  transition:
+    opacity 220ms ease,
+    translate 220ms ease;
+}
+
+/* The torn edge of a printed receipt */
+.receipt-edge {
+  --tooth: 14px;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%;
+  padding-bottom: calc(var(--tooth) / 2 + 2rem);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body {
+    background: white !important;
+  }
 }
