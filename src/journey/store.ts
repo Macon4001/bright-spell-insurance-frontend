@@ -1,8 +1,9 @@
 import { journeyReducer, type JourneyAction } from './reducer';
 import { deserializeJourney, serializeJourney } from './selectors';
 import type { Journey } from './types';
+import { STORAGE_KEYS, readStored, removeStored } from '@/lib/storage';
 
-export const JOURNEY_STORAGE_KEY = 'bright-spell-journey-v1';
+export const JOURNEY_STORAGE_KEY = STORAGE_KEYS.journey;
 
 /**
  * The journey, kept outside React so it can be read with useSyncExternalStore.
@@ -21,13 +22,8 @@ function notify() {
 
 function load() {
   if (current !== null) return;
-  let saved: string | null = null;
-  try {
-    saved = localStorage.getItem(JOURNEY_STORAGE_KEY);
-  } catch {
-    // Storage blocked (private mode, say): start afresh and keep the journey in memory.
-  }
-  current = deserializeJourney(saved);
+  // If storage is blocked this is null: start afresh and keep the journey in memory.
+  current = deserializeJourney(readStored('journey'));
 }
 
 function save(journey: Journey) {
@@ -66,14 +62,10 @@ export const journeyStore = {
     notify();
   },
 
-  /** Clear the journey and its saved copy. */
+  /** Clear the journey and its saved copy, including any copy under the pre-rename key. */
   reset() {
     current = journeyReducer(journeyStore.getState(), { type: 'RESET' });
-    try {
-      localStorage.removeItem(JOURNEY_STORAGE_KEY);
-    } catch {
-      // Nothing saved to remove.
-    }
+    removeStored('journey');
     notify();
   },
 };

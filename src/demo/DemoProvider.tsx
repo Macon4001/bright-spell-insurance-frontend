@@ -1,11 +1,12 @@
 'use client';
 
 import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from 'react';
+import { STORAGE_KEYS, readStored, removeStored } from '@/lib/storage';
 import type { FailKind } from '@/services';
 
 export type DemoFlags = Record<FailKind, boolean>;
 
-const STORAGE_KEY = 'bright-spell-demo-v1';
+const STORAGE_KEY = STORAGE_KEYS.demo;
 const NO_FLAGS: DemoFlags = { quote: false, recalc: false, payment: false };
 
 type DemoContextValue = {
@@ -34,7 +35,7 @@ const flagStore = {
     if (!loaded) {
       loaded = true;
       try {
-        flags = { ...NO_FLAGS, ...(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Partial<DemoFlags>) };
+        flags = { ...NO_FLAGS, ...(JSON.parse(readStored('demo') ?? '{}') as Partial<DemoFlags>) };
       } catch {
         flags = NO_FLAGS;
       }
@@ -68,7 +69,11 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
     return armed;
   }, []);
 
-  const clear = useCallback(() => flagStore.set(NO_FLAGS), []);
+  // Start over: disarm every switch and drop the saved copy, including any pre-rename key.
+  const clear = useCallback(() => {
+    flagStore.set(NO_FLAGS);
+    removeStored('demo');
+  }, []);
 
   const value = useMemo(() => ({ flags: current, setFlag, consume, clear }), [current, setFlag, consume, clear]);
   return <DemoContext value={value}>{children}</DemoContext>;
