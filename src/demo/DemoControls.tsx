@@ -7,6 +7,7 @@ import { useJourney } from '@/journey/JourneyProvider';
 import { useStartOver } from '@/journey/useStartOver';
 import type { AnswersDraft } from '@/journey/types';
 import { API_URL, type FailKind } from '@/services';
+import { cx } from '@/components/ui';
 import { useDemo } from './DemoProvider';
 
 const FAIL_LABELS: Record<FailKind, string> = {
@@ -103,32 +104,61 @@ export function DemoControls() {
   }, []);
 
   const fill = STORY_FILL[pathname];
+  const armed = Object.values(flags).some(Boolean);
   const canFillCard = pathname === '/buy/checkout';
 
   return (
-    <div ref={panelRef} className="no-print fixed right-3 bottom-3 z-40 max-w-[calc(100vw-1.5rem)] sm:right-5 sm:bottom-5">
+    <div
+      ref={panelRef}
+      className="no-print fixed right-3 bottom-3 z-40 max-w-[calc(100vw-1.5rem)] sm:right-5 sm:bottom-5"
+    >
       <section
         aria-label="Demo controls"
-        className="rounded-ui border border-ink bg-paper text-ink shadow-paper"
+        className={cx(
+          'border border-ink bg-paper text-ink shadow-paper',
+          // On a phone the closed button is a small round icon, so it hides as little of the page
+          // as it can; it opens to the full panel.
+          open ? 'rounded-ui' : 'rounded-full sm:rounded-ui',
+        )}
       >
         <button
           type="button"
           aria-expanded={open}
           aria-controls="demo-controls-panel"
           onClick={() => setOpen((o) => !o)}
-          className="label-caps flex w-full items-center justify-between gap-4 px-4 py-3 !font-semibold"
+          className={cx(
+            'label-caps flex items-center justify-between gap-4 !font-semibold',
+            open
+              ? 'w-full px-4 py-3'
+              : 'h-11 w-11 justify-center p-0 sm:h-auto sm:w-full sm:justify-between sm:px-4 sm:py-3',
+          )}
         >
           <span className="flex items-center gap-2">
-            <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full bg-sun" />
-            Demo controls
-            {Object.values(flags).some(Boolean) && <span className="text-warning">· failure armed</span>}
+            <span
+              aria-hidden="true"
+              className={cx(
+                'inline-block h-2 w-2 rounded-full',
+                armed ? 'bg-warning' : 'bg-sun',
+                !open && !armed && 'max-sm:hidden',
+              )}
+            />
+            {!open && <SlidersIcon className="sm:hidden" />}
+            <span className={cx(!open && 'max-sm:sr-only')}>Demo controls</span>
+            {armed && <span className={cx('text-warning', !open && 'max-sm:sr-only')}>· failure armed</span>}
           </span>
-          <span aria-hidden="true">{open ? '−' : '+'}</span>
+          <span aria-hidden="true" className={cx(!open && 'max-sm:hidden')}>
+            {open ? '−' : '+'}
+          </span>
         </button>
 
         {open && (
-          <div id="demo-controls-panel" className="max-h-[70dvh] w-[20rem] max-w-full overflow-y-auto border-t border-rule px-4 pt-3 pb-4">
-            <p className="text-sm italic text-ink-soft">For reviewers. Each failure happens once, then the retry succeeds.</p>
+          <div
+            id="demo-controls-panel"
+            className="max-h-[70dvh] w-[20rem] max-w-full overflow-y-auto border-t border-rule px-4 pt-3 pb-4"
+          >
+            <p className="text-sm italic text-ink-soft">
+              For reviewers. Each failure happens once, then the retry succeeds.
+            </p>
             <fieldset className="mt-3 space-y-2">
               <legend className="sr-only">One-off failures</legend>
               {(Object.keys(FAIL_LABELS) as FailKind[]).map((kind) => (
@@ -195,14 +225,38 @@ export function DemoControls() {
 
             <p className="mt-3 text-sm text-ink-soft" role="status">
               API:{' '}
-              {apiStatus === 'checking' ? 'checking…' : apiStatus === 'up' ? 'connected' : `not reachable at ${API_URL}`}
+              {apiStatus === 'checking'
+                ? 'checking…'
+                : apiStatus === 'up'
+                  ? 'connected'
+                  : `not reachable at ${API_URL}`}
             </p>
             <p className="mt-1 text-sm text-ink-soft">
-              URL switches: <code>?fail=quote</code>, <code>?fail=recalc</code>, <code>?fail=payment</code>, <code>?reset=1</code>
+              URL switches: <code>?fail=quote</code>, <code>?fail=recalc</code>, <code>?fail=payment</code>,{' '}
+              <code>?reset=1</code>
             </p>
           </div>
         )}
       </section>
     </div>
+  );
+}
+
+/** Two sliders: the closed demo controls on a phone, with the warning dot beside them when a failure is armed. */
+function SlidersIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 20 20"
+      className={cx('h-5 w-5', className)}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    >
+      <path d="M3 6h14M3 14h14" />
+      <circle cx="7" cy="6" r="2" fill="var(--t-paper)" />
+      <circle cx="13" cy="14" r="2" fill="var(--t-paper)" />
+    </svg>
   );
 }
