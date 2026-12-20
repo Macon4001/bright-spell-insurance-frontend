@@ -6,10 +6,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { preload } from 'react-dom';
 import { BRAND } from '@/theme/theme';
+import type { RainbowLevel, Sky } from '@/theme/route-weather';
 import { BANKS, DEPTHS, rainTileSvg } from './sky-art';
 
-export type Sky = 'storm' | 'rain' | 'clearing' | 'bright' | 'sunny' | 'clear';
-export type RainbowLevel = 'none' | 'forming' | 'bright' | 'full';
+export type { RainbowLevel, Sky };
 
 /* ---------------------------------------------------------------------------
  * How the sky stays smooth:

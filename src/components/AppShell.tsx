@@ -7,28 +7,13 @@ import { useJourney } from '@/journey/JourneyProvider';
 import { BRAND } from '@/theme/theme';
 import { Logo } from './Logo';
 import { Masthead, Paper } from './ui';
-import { SkyBackdrop, type RainbowLevel, type Sky } from './Sky';
+import { ROUTE_WEATHER, type RouteWeather, type Sky } from '@/theme/route-weather';
+import { SkyBackdrop } from './Sky';
 
 export type { Sky };
 
-/** The sky clears as the quote does. Each step has its own weather. */
-const ROUTE_WEATHER: Record<string, { sky: Sky; weather: string; rainbow?: RainbowLevel }> = {
-  '/quote/activity': { sky: 'storm', weather: 'Today: storms, clearing later' },
-  '/quote/business': { sky: 'rain', weather: 'Heavy showers' },
-  '/quote/cover': { sky: 'clearing', weather: 'Light rain, clearing' },
-  '/quote/details': { sky: 'bright', weather: 'Bright spells' },
-  '/quote/summary': { sky: 'bright', weather: 'Bright spells' },
-  '/quote/generating': { sky: 'sunny', weather: 'Sunny intervals' },
-  '/quote/review': { sky: 'sunny', weather: 'Sunny intervals', rainbow: 'forming' },
-  '/buy/accept': { sky: 'sunny', weather: 'Sunny intervals', rainbow: 'forming' },
-  '/buy/checkout': { sky: 'sunny', weather: 'Almost clear', rainbow: 'bright' },
-  '/buy/confirmation': { sky: 'clear', weather: 'Today: clear skies', rainbow: 'full' },
-};
-
 /** Light text over dark skies, ink over bright ones. Both pass AA against their sky. */
 const LIGHT_TEXT_SKIES: Sky[] = ['storm', 'rain', 'clear'];
-
-type Weather = (typeof ROUTE_WEATHER)[string];
 
 /**
  * The weather depends on the URL alone, never on the saved journey, so the server renders the
@@ -36,7 +21,7 @@ type Weather = (typeof ROUTE_WEATHER)[string];
  * with no weather of its own (`/`, which only redirects) keeps the last sky shown, and on a first
  * load shows no sky at all rather than a storm.
  */
-export function useRouteWeather(): Partial<Weather> {
+export function useRouteWeather(): Partial<RouteWeather> {
   const pathname = usePathname();
   const known = ROUTE_WEATHER[pathname];
   const [last, setLast] = useState(known);
