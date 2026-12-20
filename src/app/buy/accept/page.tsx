@@ -13,6 +13,7 @@ import {
   ClockIcon,
   DetailRows,
   ErrorSummary,
+  InfoIcon,
   Masthead,
   Notice,
   PageHeading,
@@ -60,6 +61,16 @@ export default function AcceptPage() {
         <Standfirst>
           {formatMoney(monthly)} a month for {a.businessName}. This is everything you&rsquo;re agreeing to, in one place.
         </Standfirst>
+
+        {state.reacceptNeeded && priceIsCurrent && (
+          <Notice
+            tone="info"
+            role="status"
+            className="mt-6"
+            icon={<InfoIcon className="text-action" />}
+            title="You changed your details, so please check and accept your quote again."
+          />
+        )}
 
         {!priceIsCurrent ? (
           <Notice tone="warning" role="alert" className="mt-8" icon={<ClockIcon />} title="Your price is out of date">

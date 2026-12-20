@@ -45,8 +45,8 @@ export function journeyReducer(state: Journey, action: JourneyAction): Journey {
         (k) => state.answers[k] !== answers[k],
       );
       if (!changed) return state;
-      // Rule 3: any edit after acceptance clears the acceptance.
-      return { ...state, answers, acceptance: undefined };
+      // Rule 3: any edit after acceptance clears the acceptance, and we say why.
+      return { ...state, answers, acceptance: undefined, reacceptNeeded: state.acceptance ? true : state.reacceptNeeded };
     }
 
     case 'SET_STEP':
@@ -100,6 +100,7 @@ export function journeyReducer(state: Journey, action: JourneyAction): Journey {
         answers: { ...state.answers, employees: action.employeesRaw },
         // Rule 3: the edit clears any acceptance; the new price must be accepted again.
         acceptance: undefined,
+        reacceptNeeded: state.acceptance ? true : state.reacceptNeeded,
         quote: { ...q, status: 'recalculating', error: undefined },
       };
     }
@@ -137,6 +138,7 @@ export function journeyReducer(state: Journey, action: JourneyAction): Journey {
       return {
         ...state,
         acceptance: { quoteId: q.id, version: q.version, monthlyPence: q.monthlyPence, acceptedAt: action.at },
+        reacceptNeeded: undefined,
       };
     }
 

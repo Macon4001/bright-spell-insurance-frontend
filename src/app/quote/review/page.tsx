@@ -7,6 +7,7 @@ import { StepColumns } from '@/components/QuoteStep';
 import {
   Badge,
   Button,
+  InfoIcon,
   ButtonLink,
   ClockIcon,
   DetailRows,
@@ -180,6 +181,16 @@ export default function ReviewPage() {
 
           {notice && q.status === 'ready' && (
             <Notice tone="info" className="mt-6" title={notice} />
+          )}
+
+          {state.reacceptNeeded && q.status === 'ready' && (
+            <Notice
+              tone="info"
+              role="status"
+              className="mt-6"
+              icon={<InfoIcon className="text-action" />}
+              title="You changed your details, so please check and accept your quote again."
+            />
           )}
 
           <p className="mt-6 text-lg text-ink-soft">

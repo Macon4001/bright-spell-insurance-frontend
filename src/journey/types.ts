@@ -115,6 +115,8 @@ export type Journey = {
   payment?: Payment;
   policy?: Policy;
   policyError?: string;
+  /** An edit cleared an acceptance. Tells the customer why they need to accept again. */
+  reacceptNeeded?: boolean;
 };
 
 export const INITIAL_JOURNEY: Journey = {

@@ -148,6 +148,12 @@ describe('Rule 3: acceptance is tied to a version', () => {
     expect(canCheckout(reduce(repriced, { type: 'ACCEPT', at: 'x' }))).toBe(true);
   });
 
+  it('remembers that an edit cleared the acceptance, until the quote is accepted again', () => {
+    const edited = run(accepted, { type: 'SAVE_ANSWERS', values: { town: 'Bath' } });
+    expect(edited.reacceptNeeded).toBe(true);
+    expect(run(edited, { type: 'ACCEPT', at: 'x' }).reacceptNeeded).toBeUndefined();
+  });
+
   it('clears acceptance when any answer is saved', () => {
     const changed = reduce(accepted, { type: 'SAVE_ANSWERS', values: { contactName: 'Sam Morgan' } });
     expect(changed.acceptance).toBeUndefined();
