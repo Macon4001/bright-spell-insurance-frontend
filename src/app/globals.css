@@ -90,6 +90,538 @@
   }
 }
 
+/* ---------------- The sky: storms clearing as the quote does ---------------- */
+
+.sky {
+  /* Where the sun sits; the lens flare is strung from here. */
+  --sun-x: 52vw;
+  --sun-y: 7vh;
+
+  /* One fixed layer under the page, in its own stacking context: nothing the sky does can make
+   * the page itself re-lay out or repaint, and it never takes a click. */
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  isolation: isolate;
+  overflow: hidden;
+  contain: strict;
+  pointer-events: none;
+  background: var(--t-sky-storm-top);
+}
+/* The page sits above the sky. */
+body > header,
+#main,
+#main + footer {
+  position: relative;
+  z-index: 1;
+}
+/* While the tab is hidden, nothing in the sky animates. */
+.sky[data-paused],
+.sky[data-paused] * {
+  animation-play-state: paused !important;
+}
+/* On a narrow screen the logo sits under the middle of the sky, so the sun moves right of it. */
+@media (max-width: 639px) {
+  .sky {
+    --sun-x: 84vw;
+    --sun-y: 2vh;
+  }
+}
+.sky-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1400ms ease;
+}
+/* The five sky colours cross-fade without a dip: a sky that's leaving waits until the new one
+ * has faded in over it, so the page background never shows through half-way. */
+.sky-storm,
+.sky-rain,
+.sky-bright,
+.sky-sunny,
+.sky-clear {
+  transition: opacity 1400ms ease 1200ms;
+}
+.sky-storm {
+  background:
+    radial-gradient(ellipse 60% 40% at 15% 45%, rgb(150 160 175 / 0.35), transparent 70%),
+    linear-gradient(180deg, var(--t-sky-storm-top), var(--t-sky-storm-mid) 50%, var(--t-sky-storm-bottom));
+}
+.sky-rain {
+  background:
+    radial-gradient(circle at 85% 0%, rgb(220 232 245 / 0.55), transparent 32%),
+    linear-gradient(180deg, var(--t-sky-rain-top), var(--t-sky-rain-mid) 55%, var(--t-sky-rain-bottom));
+}
+.sky-bright {
+  background: linear-gradient(180deg, var(--t-sky-bright-top), var(--t-sky-bright-mid) 55%, var(--t-sky-bright-bottom));
+}
+.sky-sunny {
+  background: linear-gradient(180deg, var(--t-sky-sunny-top), var(--t-sky-sunny-mid) 55%, var(--t-sky-sunny-bottom));
+}
+.sky-clear {
+  background: linear-gradient(180deg, var(--t-sky-clear-top), var(--t-sky-clear-mid) 50%, var(--t-sky-clear-bottom));
+}
+/* ---------------- Rainbow ----------------
+ * Two bows. --bow-primary and --bow-secondary set how strong each is at each step: tune them
+ * here. */
+.sky {
+  --bow-primary: 0;
+  --bow-secondary: 0;
+}
+.sky[data-rainbow='forming'] {
+  --bow-primary: 0.24;
+  --bow-secondary: 0.06;
+}
+.sky[data-rainbow='bright'] {
+  --bow-primary: 0.3;
+  --bow-secondary: 0.07;
+}
+.sky[data-rainbow='full'] {
+  --bow-primary: 0.38;
+  --bow-secondary: 0.09;
+}
+.sky-rainbow {
+  opacity: 1;
+  /* Screened, so the bows only ever lighten the sky: light, not paint. */
+  mix-blend-mode: screen;
+}
+/* Sized from the viewport so it frames the page at any shape of window. */
+.bow-frame {
+  --bow-r: max(46vw, 34vh);
+  /* Wider than a true circle, keeping its height, so the arch spreads across the sky. */
+  --bow-stretch: 1.3;
+  scale: var(--bow-stretch) 1;
+  position: absolute;
+  left: calc(50% - var(--bow-r));
+  top: 14vh;
+  width: calc(2 * var(--bow-r));
+  height: calc(2 * var(--bow-r));
+  overflow: visible;
+  /* The legs fade out towards the ground. */
+  mask-image: linear-gradient(to bottom, #000 42%, transparent 64%);
+}
+/* Each bow is a pre-rendered image. It comes in, and strengthens from step to step, with
+ * opacity and transform only, so the graphics card does it without repainting a thing. The rise
+ * moves the whole masked frame: moving the bows inside the mask would repaint every frame. */
+.sky .bow-frame {
+  translate: 0 3vh;
+  will-change: translate;
+  transition: translate 2800ms cubic-bezier(0.2, 0.7, 0.2, 1) 400ms;
+}
+.sky:not([data-rainbow='none']) .bow-frame {
+  translate: 0 0;
+}
+.bow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  will-change: opacity;
+  transition: opacity 2200ms ease 400ms;
+}
+/* Never quite 0: a layer that is fully transparent isn't painted until it appears, which is a
+ * stall just as the bow comes in. Barely there, it's painted ahead of time. */
+.bow-primary {
+  opacity: max(var(--bow-primary), 0.001);
+}
+.bow-secondary {
+  opacity: max(var(--bow-secondary), 0.001);
+}
+
+.sky[data-sky='storm'] .sky-storm,
+.sky[data-sky='rain'] .sky-rain,
+.sky[data-sky='clearing'] .sky-rain,
+.sky[data-sky='clearing'] .sky-bright,
+.sky[data-sky='bright'] .sky-bright,
+.sky[data-sky='sunny'] .sky-sunny,
+.sky[data-sky='clear'] .sky-clear {
+  opacity: 1;
+  transition-delay: 0ms;
+}
+.sky[data-sky='clearing'] .sky-rain {
+  opacity: 0.55;
+}
+.sky[data-sky='clearing'] .sky-bright {
+  opacity: 0.6;
+}
+.sky[data-sky='storm'] .sky-rainfall {
+  opacity: 1;
+}
+.sky[data-sky='rain'] .sky-rainfall {
+  opacity: 0.75;
+}
+.sky[data-sky='clearing'] .sky-rainfall {
+  opacity: 0.35;
+}
+
+/* ---------------- Clouds ----------------
+ * Four banks. Overcast in the storm, grey in the rain, then the top banks slide apart on the
+ * cover step to reveal the sun, leaving soft white cloud low on the page. The mood comes from a
+ * storm-toned copy of each bank fading over the light one: opacity, not a live filter. */
+.sky-clouds {
+  opacity: 1;
+}
+.cloud-bank {
+  position: absolute;
+  inset: 0;
+  transition:
+    transform 2800ms cubic-bezier(0.45, 0, 0.2, 1),
+    opacity 2200ms ease;
+  will-change: transform, opacity;
+}
+.cloud-drift {
+  position: absolute;
+  inset: 0 -6vw;
+  animation: cloud-drift 46s ease-in-out infinite alternate;
+}
+.cloud-right .cloud-drift {
+  animation-duration: 58s;
+  animation-direction: alternate-reverse;
+}
+.cloud-mid .cloud-drift {
+  animation-duration: 70s;
+}
+.cloud-low .cloud-drift {
+  animation-duration: 64s;
+}
+.cloud-art {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -54vw; /* the art is 220vw wide, centred on the screen: room to slide aside */
+  width: 220vw;
+}
+.cloud-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 2400ms ease;
+}
+.cloud-storm {
+  opacity: 0;
+}
+@keyframes cloud-drift {
+  from {
+    transform: translateX(-2.5vw);
+  }
+  to {
+    transform: translateX(2.5vw);
+  }
+}
+.sky[data-sky='storm'] .cloud-storm {
+  opacity: 1;
+}
+.sky[data-sky='storm'] .cloud-light {
+  opacity: 0;
+}
+.sky[data-sky='rain'] .cloud-storm {
+  opacity: 0.62;
+}
+.sky[data-sky='clearing'] .cloud-storm {
+  opacity: 0.12;
+}
+.sky[data-sky='rain'] .cloud-left {
+  transform: translateX(-5vw);
+}
+.sky[data-sky='rain'] .cloud-right {
+  transform: translateX(7vw);
+}
+.sky[data-sky='clearing'] .cloud-left {
+  transform: translateX(calc(-1 * max(46vw, 62vh)));
+}
+.sky[data-sky='clearing'] .cloud-right {
+  transform: translateX(max(50vw, 66vh));
+}
+.sky[data-sky='clearing'] .cloud-mid {
+  transform: translateY(22vh);
+  opacity: 0.55;
+}
+.sky:is([data-sky='bright'], [data-sky='sunny'], [data-sky='clear']) .cloud-left {
+  transform: translateX(calc(-1 * max(90vw, 120vh)));
+  opacity: 0;
+}
+.sky:is([data-sky='bright'], [data-sky='sunny'], [data-sky='clear']) .cloud-right {
+  transform: translateX(max(95vw, 125vh));
+  opacity: 0;
+}
+.sky:is([data-sky='bright'], [data-sky='sunny'], [data-sky='clear']) .cloud-mid {
+  transform: translateY(40vh);
+  opacity: 0;
+}
+.sky[data-sky='sunny'] .cloud-low {
+  transform: translateY(6vh);
+  opacity: 0.85;
+}
+.sky[data-sky='clear'] .cloud-low {
+  transform: translateY(14vh);
+  opacity: 0.45;
+}
+
+/* ---------------- Sun ----------------
+ * No hard edges anywhere: every gradient reaches transparent well inside its box. */
+.sun {
+  position: absolute;
+  left: var(--sun-x);
+  top: var(--sun-y);
+  width: 0;
+  height: 0;
+}
+.sun-light,
+.sun-rays {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+/* The sun's light (bloom and rays) is screened onto the sky as one group: it only ever lightens. */
+.sun-light {
+  mix-blend-mode: screen;
+}
+.sun-bloom,
+.sun-core,
+.rays {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+}
+.sun-bloom {
+  width: 1400px;
+  height: 1400px;
+  /* A long, eased falloff: the glow around a light, with no edge anywhere. */
+  background: radial-gradient(
+    circle,
+    rgb(255 252 238 / 1) 0%,
+    rgb(255 249 228 / 0.9) 3%,
+    rgb(255 244 214 / 0.7) 6%,
+    rgb(255 240 205 / 0.5) 10%,
+    rgb(255 238 200 / 0.33) 15%,
+    rgb(255 238 205 / 0.2) 22%,
+    rgb(255 240 212 / 0.11) 30%,
+    rgb(255 243 220 / 0.05) 40%,
+    rgb(255 245 225 / 0.02) 50%,
+    rgb(255 245 225 / 0) 62%
+  );
+}
+/* A ball of light, not a disc: white-hot at the centre, easing through warm white and the
+ * palest cream to nothing, so there is no rim where white meets colour. */
+.sun-core {
+  width: clamp(150px, 14vw, 230px);
+  height: clamp(150px, 14vw, 230px);
+  background: radial-gradient(
+    circle closest-side,
+    #ffffff 0%,
+    #fffffb 14%,
+    #fffdf0 24%,
+    rgb(255 252 236 / 0.97) 32%,
+    rgb(255 249 226 / 0.9) 40%,
+    rgb(255 246 216 / 0.72) 49%,
+    rgb(255 243 208 / 0.5) 59%,
+    rgb(255 242 205 / 0.3) 70%,
+    rgb(255 243 210 / 0.14) 82%,
+    rgb(255 244 215 / 0.05) 92%,
+    rgb(255 244 215 / 0) 100%
+  );
+}
+.sun-rays {
+  transition: opacity 2400ms ease;
+}
+/* Each ray layer is a finished image, shown at the size it was drawn for. */
+.rays {
+  width: 3200px;
+  height: 3200px;
+  max-width: none;
+  will-change: transform, opacity;
+}
+/* Each layer sways a little and shimmers, at its own pace, so the light seems to move. */
+.rays-broad {
+  animation: rays-sway 23s ease-in-out infinite alternate;
+}
+.rays-mid {
+  animation:
+    rays-sway 17s ease-in-out infinite alternate-reverse,
+    rays-shimmer 7s ease-in-out infinite alternate;
+}
+.rays-fine {
+  animation:
+    rays-sway 29s ease-in-out infinite alternate,
+    rays-shimmer 5s ease-in-out infinite alternate-reverse;
+}
+@keyframes rays-sway {
+  from {
+    rotate: -2.5deg;
+  }
+  to {
+    rotate: 2.5deg;
+  }
+}
+@keyframes rays-shimmer {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.55;
+  }
+}
+.sky[data-sky='rain'] .sky-sun {
+  opacity: 0.45; /* glowing faintly behind the cloud */
+}
+.sky[data-sky='rain'] .sun-rays {
+  opacity: 0;
+}
+.sky[data-sky='clearing'] .sky-sun {
+  opacity: 0.9;
+}
+.sky[data-sky='clearing'] .sun-rays {
+  opacity: 0.55;
+}
+.sky:is([data-sky='bright'], [data-sky='sunny'], [data-sky='clear']) .sky-sun {
+  opacity: 1;
+}
+
+/* ---------------- Lens flare ---------------- */
+.flare {
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 50%;
+}
+.flare-bubble {
+  background: radial-gradient(
+    circle,
+    rgb(255 255 255 / 0.1) 0,
+    rgb(255 255 255 / 0.12) 45%,
+    rgb(255 255 255 / 0.07) 60%,
+    rgb(255 255 255 / 0) 70%
+  );
+}
+.flare-dot {
+  background: radial-gradient(circle, rgb(255 255 255 / 0.5) 0, rgb(255 255 255 / 0.18) 45%, transparent 70%);
+}
+.flare-cool {
+  background-color: rgb(140 220 235 / 0.12);
+}
+.flare-warm {
+  background-color: rgb(255 220 170 / 0.1);
+}
+.flare-rose {
+  background: radial-gradient(circle, rgb(255 200 230 / 0.55) 0, rgb(230 170 255 / 0.2) 45%, transparent 70%);
+}
+.sky-flare {
+  transition: opacity 2600ms ease 400ms;
+}
+.sky[data-sky='clearing'] .sky-flare {
+  opacity: 0.35;
+}
+.sky:is([data-sky='bright'], [data-sky='sunny'], [data-sky='clear']) .sky-flare {
+  opacity: 1;
+}
+
+/* ---------------- Rain: three depths for parallax ----------------
+ * Each depth is a seeded tile (see components/sky-art.ts). It falls exactly one tile height per
+ * loop, so the loop is seamless. The field is rotated so it slants, and sways with the wind. */
+.rain-field {
+  position: absolute;
+  inset: -35%;
+  transform: rotate(13deg);
+  animation: rain-sway 13s ease-in-out infinite alternate;
+}
+.rain-depth {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: calc(-1 * var(--tile-h));
+  background-repeat: repeat;
+  will-change: transform;
+}
+.rain-far {
+  opacity: 0.85;
+  animation: rain-fall var(--fall) linear infinite;
+}
+.rain-mid {
+  animation:
+    rain-fall var(--fall) linear infinite,
+    rain-gust 9s ease-in-out infinite alternate;
+}
+.rain-near {
+  animation:
+    rain-fall var(--fall) linear infinite,
+    rain-gust 6.5s ease-in-out -2s infinite alternate;
+}
+@keyframes rain-fall {
+  to {
+    transform: translate3d(0, var(--tile-h), 0);
+  }
+}
+@keyframes rain-sway {
+  from {
+    transform: rotate(10deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+@keyframes rain-gust {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.sky[data-sky='rain'] .rain-near {
+  opacity: 0.5;
+}
+.sky[data-sky='clearing'] .rain-near {
+  display: none;
+}
+.sky[data-sky='clearing'] .rain-mid {
+  opacity: 0.55;
+}
+
+/* ---------------- Lightning ----------------
+ * One subtle strike, the first time the page opens on the storm, then never again (Sky.tsx
+ * removes it once it has played). A faint glow in the cloud and one bolt, fading in and out:
+ * opacity only, no full-screen flash. Off entirely for reduced motion. */
+.lightning-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 45% 50% at 8% 18%, rgb(214 228 255 / 0.28), transparent 70%);
+}
+.bolt {
+  position: absolute;
+  /* Starts above the viewport, so it comes out of the cloud rather than mid-air, and stays clear of the logo. */
+  top: -6vh;
+  left: 0.5vw;
+  width: clamp(120px, 12vw, 180px);
+  height: auto;
+  opacity: 0.85;
+}
+.sky[data-sky='storm']:not([data-lightning='done']) .sky-lightning {
+  animation: strike 1200ms ease-out 900ms 1 both;
+}
+@keyframes strike {
+  0% {
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  12% {
+    opacity: 0.25;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 /* The quote-generation progress line */
 @keyframes press {
   from {
@@ -105,6 +637,16 @@
 
 /* Calm motion only: respect the reader's setting */
 @media (prefers-reduced-motion: reduce) {
+  /* A still sky: no rain falling, no drifting cloud or swaying light, no lightning. It still
+   * shows the weather for each step, it just changes without moving. */
+  .sky,
+  .sky * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .sky-lightning {
+    display: none;
+  }
   *,
   *::before,
   *::after {
@@ -150,6 +692,7 @@ main[data-leaving] + footer {
 }
 
 @media print {
+  .sky,
   .no-print {
     display: none !important;
   }
