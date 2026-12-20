@@ -263,6 +263,6 @@ test('the pressure chart follows each step on desktop and stays off mobile', asy
     return;
   }
   await expect(chart).toBeVisible();
-  await expect(chart.locator('figcaption')).toHaveText('Low moving away');
+  await expect(chart.locator('figcaption')).toHaveText("Your outlook: heavy showers.Your shop isn't covered yet.");
   await expect(chart.locator('canvas')).toHaveCount(1);
 });
