@@ -8,6 +8,7 @@ import { isSectionComplete, validateSection, type FieldErrors } from '@/journey/
 import { STEP_PATHS } from '@/journey/selectors';
 import type { AnswersDraft, SectionId, StepId } from '@/journey/types';
 import { useStep } from '@/journey/useStep';
+import { PressureChart } from './PressureChart';
 import { ActionRow, Button, ButtonLink, ErrorSummary, ForecastBox, Masthead, Paper } from './ui';
 
 /**
@@ -26,19 +27,28 @@ export function AnswersForecast({ answers }: { answers: AnswersDraft }) {
   const valid = (key: keyof FieldErrors) => !invalid[key];
   const businessName = answers.businessName.trim();
   return (
-    <ForecastBox
-      title="Your forecast"
-      aside={businessName && valid('businessName') ? businessName : undefined}
-      rows={[
-        { label: 'Your business', ...pending(valid('activity') ? 'Noted' : undefined) },
-        { label: 'Public liability', ...pending(answers.coverPublicLiability ? formatMoney(COVER.publicLiabilityLimitPence) : undefined) },
-        { label: 'Equipment cover', ...pending(answers.coverEquipment ? formatMoney(COVER.equipmentCoverPence) : undefined) },
-        { label: 'Cover chosen', ...pending(valid('cover') ? 'Both' : undefined) },
-        { label: 'Employees', ...pending(valid('employees') ? answers.employees.trim() : undefined) },
-      ]}
-      outlook={<span className="text-xl italic text-ink-soft">After your answers</span>}
-      footnote="We work out your price once you've answered everything."
-    />
+    <>
+      <ForecastBox
+        title="Your forecast"
+        aside={businessName && valid('businessName') ? businessName : undefined}
+        rows={[
+          { label: 'Your business', ...pending(valid('activity') ? 'Noted' : undefined) },
+          {
+            label: 'Public liability',
+            ...pending(answers.coverPublicLiability ? formatMoney(COVER.publicLiabilityLimitPence) : undefined),
+          },
+          {
+            label: 'Equipment cover',
+            ...pending(answers.coverEquipment ? formatMoney(COVER.equipmentCoverPence) : undefined),
+          },
+          { label: 'Cover chosen', ...pending(valid('cover') ? 'Both' : undefined) },
+          { label: 'Employees', ...pending(valid('employees') ? answers.employees.trim() : undefined) },
+        ]}
+        outlook={<span className="text-xl italic text-ink-soft">After your answers</span>}
+        footnote="We work out your price once you've answered everything."
+      />
+      <PressureChart />
+    </>
   );
 }
 
@@ -52,7 +62,12 @@ export function StepColumns({ children, aside }: { children: React.ReactNode; as
   );
 }
 
-const NEXT: Record<SectionId, StepId> = { activity: 'business', business: 'cover', cover: 'details', details: 'summary' };
+const NEXT: Record<SectionId, StepId> = {
+  activity: 'business',
+  business: 'cover',
+  cover: 'details',
+  details: 'summary',
+};
 const PREV: Partial<Record<SectionId, StepId>> = { business: 'activity', cover: 'business', details: 'cover' };
 
 /**
@@ -76,7 +91,8 @@ export function useQuestionStep(section: SectionId) {
     setAttempt((a) => a + 1);
     // No errors but not complete means a referral (an employee count with no instant price):
     // the step explains that in place, so stay here.
-    if (Object.keys(errors).length === 0 && isSectionComplete(section, step.state.answers)) router.push(STEP_PATHS[fromSummary ? 'summary' : NEXT[section]]);
+    if (Object.keys(errors).length === 0 && isSectionComplete(section, step.state.answers))
+      router.push(STEP_PATHS[fromSummary ? 'summary' : NEXT[section]]);
   };
 
   const backHref = fromSummary ? STEP_PATHS.summary : PREV[section] ? STEP_PATHS[PREV[section]!] : undefined;
